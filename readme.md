@@ -68,7 +68,7 @@ A detailed description of the current state of the project and architecture
   - [Prerequisites](#prerequisites)
   - [Development mode](#development-mode)
   - [Production build](#production-build)
-  - [Installer](#installer)
+  - [Installer and portable version](#installer-and-portable-version)
   - [Checks](#checks)
   - [Course processing script](#course-processing-script)
 
@@ -213,14 +213,18 @@ wails3 build
 
 The executable appears in `bin/LocalVideoViewer.exe`.
 
-### Installer
+### Installer and portable version
 
 ```bash
 wails3 package
 ```
 
-The NSIS installer appears in `bin/LocalVideoViewer-amd64-installer.exe`.
-It installs per user into `%LOCALAPPDATA%\Programs\LocalVideoViewer` without admin rights; the metadata cache lives in `%APPDATA%\LocalVideoViewer\cache`.
+This produces two files in `bin/`:
+
+- `LocalVideoViewer-amd64-installer.exe` — NSIS installer. It installs per user into `%LOCALAPPDATA%\Programs\LocalVideoViewer` without admin rights; settings, progress and the metadata cache live in the user profile (`%APPDATA%`).
+- `LocalVideoViewer-amd64-portable.zip` — `LocalVideoViewer.exe` plus `portable.txt`. Unpack it into any writable folder (a USB drive works; `Program Files` does not) and run the exe: as long as `portable.txt` sits next to it, settings, playback progress and the metadata cache are kept in the `data` folder beside the exe. If that folder cannot be written, the app warns and falls back to `%APPDATA%`. `wails3 task package:portable` builds only the zip.
+
+Both need the Microsoft Edge WebView2 Runtime, which ships with Windows 11.
 
 ### Checks
 

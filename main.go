@@ -11,8 +11,10 @@ import (
 	"sync"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
 
 	"github.com/lmoroz/local-video-viewer/internal/api"
+	"github.com/lmoroz/local-video-viewer/internal/appdata"
 	"github.com/lmoroz/local-video-viewer/internal/desktop"
 	"github.com/lmoroz/local-video-viewer/internal/library"
 )
@@ -22,16 +24,15 @@ import (
 //go:embed all:frontend/dist
 var assets embed.FS
 
-// appName is also the folder name under the user config dir; the Electron
-// build used the same %APPDATA%\LocalVideoViewer folder.
-const appName = "LocalVideoViewer"
-
 func main() {
-	cacheFile, err := cachePath()
+	paths, err := dataPaths()
 	if err != nil {
 		log.Fatal(err)
 	}
-	cache, err := library.NewMetadataCache(cacheFile)
+	if paths.Fallback != nil {
+		slog.Warn("portable mode unavailable, using the user profile", "err", paths.Fallback)
+	}
+	cache, err := library.NewMetadataCache(filepath.Join(paths.CacheDir, library.CacheFileName))
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -55,18 +56,34 @@ func main() {
 	}
 
 	app := application.New(application.Options{
-		Name:        appName,
+		Name:        appdata.AppName,
 		Description: "Local Video Viewer",
 		Services:    []application.Service{application.NewService(&desktop.WindowService{})},
 		Assets: application.AssetOptions{
 			Handler:    application.AssetFileServerFS(assets),
 			Middleware: server.Middleware,
 		},
+		Windows: application.WindowsOptions{
+			// localStorage (settings, progress) lives in the WebView2 profile:
+			// next to the exe in portable mode, the Wails default otherwise.
+			WebviewUserDataPath: paths.WebviewDir,
+		},
 		// Runs on App.Quit (signals, a future tray "Quit"). Closing the last
 		// window does not go through Quit in Wails v3.1.0 on Windows, so
 		// shutdown also runs after Run returns.
 		OnShutdown: shutdown,
 	})
+
+	if paths.Fallback != nil {
+		app.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) {
+			app.Dialog.Warning().
+				SetTitle("Portable mode unavailable").
+				SetMessage(fmt.Sprintf("%s was found next to the program, but that folder is not writable, "+
+					"so settings and cache are kept in %s.\n\nMove the program to a writable folder "+
+					"(not Program Files) to use portable mode.", appdata.MarkerFile, filepath.Dir(paths.CacheDir))).
+				Show()
+		})
+	}
 
 	app.Window.NewWithOptions(desktop.WindowOptions("/"))
 
@@ -77,10 +94,19 @@ func main() {
 	}
 }
 
-func cachePath() (string, error) {
-	dir, err := os.UserConfigDir()
+// dataPaths resolves the data folders for this executable: next to it when
+// portable.txt is there, in the user profile otherwise.
+func dataPaths() (appdata.Paths, error) {
+	exe, err := os.Executable()
 	if err != nil {
-		return "", fmt.Errorf("locate the app data folder: %w", err)
+		return appdata.Paths{}, fmt.Errorf("locate the executable: %w", err)
 	}
-	return filepath.Join(dir, appName, "cache", library.CacheFileName), nil
+	if real, err := filepath.EvalSymlinks(exe); err == nil {
+		exe = real
+	}
+	cfg, err := os.UserConfigDir()
+	if err != nil {
+		return appdata.Paths{}, fmt.Errorf("locate the app data folder: %w", err)
+	}
+	return appdata.Resolve(filepath.Dir(exe), cfg), nil
 }

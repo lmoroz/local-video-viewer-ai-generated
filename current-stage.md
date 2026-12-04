@@ -15,7 +15,7 @@ In 2.0.0 it was rewritten on Wails v3 + Go, tracked in the epic [#1](https://git
 ### Desktop shell
 
 - **Framework**: Wails v3.1.0 (WebView2), Windows only
-- **Installer**: NSIS via `wails3 package`, per-user install without admin rights
+- **Distribution**: NSIS installer (per user, no admin rights) and a portable zip, both from `wails3 package`
 
 ### Backend
 
@@ -65,6 +65,7 @@ In 2.0.0 it was rewritten on Wails v3 + Go, tracked in the epic [#1](https://git
 - Video viewing progress (Local Storage) displayed on video cards.
 - **Improved 'Back' button behavior**: Mimics browser history navigation (window.history) with fallback logic.
 - **Smart Scroll Restoration**: Remembers scroll position on the Home page when navigating away and restores it upon return.
+- **Portable mode**: with `portable.txt` next to the exe, settings, progress and the metadata cache live in `data\` beside it; an unwritable folder falls back to `%APPDATA%` with a warning.
 - **Desktop window**: frameless with an acrylic backdrop and a custom title bar; middle click on an in-app link opens it in a new window; external links open in the system browser.
 - **Playlist Cache Management**:
   - "Clear Cache" button on playlist pages (floating button, bottom-right).
@@ -79,10 +80,11 @@ In 2.0.0 it was rewritten on Wails v3 + Go, tracked in the epic [#1](https://git
 
 ```text
 .
-├── main.go                   # Wails app: cache, indexer, API, media server, windows, shutdown
+├── main.go                   # Wails app: data paths, cache, indexer, API, media server, windows, shutdown
 ├── go.mod / go.sum           # Go module (Go 1.26, Wails v3.1.0)
 ├── Taskfile.yml              # wails3 build / dev / package tasks
 ├── internal/
+│   ├── appdata/              # Data folders: user profile, or next to the exe in portable mode
 │   ├── library/              # *.info.json cache (LRU, persisted) and the library indexer
 │   ├── search/               # Title search, RU/EN stemming
 │   ├── api/                  # REST API on the asset server, loopback media server
@@ -91,7 +93,7 @@ In 2.0.0 it was rewritten on Wails v3 + Go, tracked in the epic [#1](https://git
 │   ├── config.yml            # Product info and version (source of exe/installer metadata)
 │   ├── appicon.png           # App icon source
 │   ├── Taskfile.yml          # Common build tasks
-│   └── windows/              # Windows icon, manifest, exe metadata, NSIS installer script
+│   └── windows/              # Windows icon, manifest, exe metadata, NSIS installer script, portable.txt
 ├── frontend/                 # Vue 3 + Vite (FSD)
 │   ├── bindings/             # Generated Go bindings (wails3 generate bindings)
 │   ├── public/               # Static resources
@@ -124,14 +126,15 @@ In 2.0.0 it was rewritten on Wails v3 + Go, tracked in the epic [#1](https://git
 
 ### Backend modules
 
+- **`internal/appdata`**: picks the data folders. Without `portable.txt` next to the exe: the cache in `%APPDATA%\LocalVideoViewer\cache`, the WebView2 profile at the Wails default. With it: `data\cache` and `data\webview` next to the exe (`Windows.WebviewUserDataPath`), after proving the folder is writable; otherwise it falls back to the profile and `main.go` shows a warning dialog.
 - **`internal/library`**
-  - `MetadataCache`: parsed `*.info.json` by path, valid while file mtime and size match; LRU of 15000 entries; persisted to `%APPDATA%\LocalVideoViewer\cache\metadata-cache.v1.json` with a debounced atomic write; `Close` flushes and waits for an in-flight save.
+  - `MetadataCache`: parsed `*.info.json` by path, valid while file mtime and size match; LRU of 15000 entries; persisted to `metadata-cache.v1.json` in the cache folder chosen by `appdata` with a debounced atomic write; `Close` flushes and waits for an in-flight save.
   - `Indexer`: playlists (folders with a `000 - ` file), playlist videos, a recursive list of all videos (newest first), playlist lookup and per-playlist cache clearing. One playlist ID rule everywhere: the `id` of `000 - *.info.json`, else the first `[ID]` in the first `000 - ` file name. Concurrency is a semaphore taken only around single filesystem/cache operations, so nested scans cannot deadlock.
 - **`internal/search`**: query parsing, scoring (phrase 100, word 50, stem 30, substring 10), ranking (score, upload date, en-US collation). Stemming keeps exact parity with the former Node backend.
 - **`internal/api`**: `/api/playlists`, `/api/playlist/{id}`, `DELETE /api/playlist/{id}/cache`, `/api/videos`, `/api/search`, `/api/file`. Files are served only for absolute paths inside libraries scanned in the current session.
   - Media server: `127.0.0.1`, random port, random per-run path token, `Host` check, GET/HEAD only. If it cannot start, `/api/file` serves files itself in 2 MB ranges.
 - **`internal/desktop`**: `WindowOptions` (frameless, translucent, acrylic, 1280×800) and `WindowService.OpenWindow(route)`, which accepts in-app paths only.
-- **`main.go`**: wires everything; shutdown (media server, cache flush) runs both in `OnShutdown` and after `app.Run()` returns.
+- **`main.go`**: resolves the data folders and wires everything; shutdown (media server, cache flush) runs both in `OnShutdown` and after `app.Run()` returns.
 
 ### Frontend (FSD Architecture)
 

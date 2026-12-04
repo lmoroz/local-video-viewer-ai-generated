@@ -2,7 +2,14 @@
 
 2.0.0 replaces the Electron + Express/TypeScript app (1.2.0) with Wails v3 + Go ([#1](https://github.com/lmoroz/local-video-viewer/issues/1)); the entries dated 2026-12-04/05 below are its steps.
 
-## [Unreleased] — 2026-12-05 00:46
+## [2.1.0] — 2026-12-05 01:01
+
+### Added
+
+- Portable mode ([#17](https://github.com/lmoroz/local-video-viewer/issues/17)): with `portable.txt` next to `LocalVideoViewer.exe`, settings, playback progress (the WebView2 profile) and the metadata cache are kept in `data\` beside the exe instead of `%APPDATA%`. If that folder is not writable, the app falls back to `%APPDATA%` and shows a warning.
+- `wails3 package` also produces `bin/LocalVideoViewer-amd64-portable.zip` (exe + `portable.txt`); `wails3 task package:portable` builds only the zip.
+
+## [2.1.0] — 2026-12-05 00:46
 
 ### Changed
 

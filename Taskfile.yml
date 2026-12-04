@@ -21,9 +21,23 @@ tasks:
       - task: "{{.GOOS}}:build"
 
   package:
-    summary: Packages a production build of the application
+    summary: Packages a production build of the application (installer + portable zip)
     cmds:
       - task: "{{.GOOS}}:package"
+      - task: portable:zip
+
+  package:portable:
+    summary: Builds only the portable zip (exe + portable.txt)
+    cmds:
+      - task: build
+      - task: portable:zip
+
+  portable:zip:
+    summary: Zips the built exe with portable.txt, which switches the app to portable mode
+    internal: true
+    platforms: [windows]
+    cmds:
+      - powershell -NoProfile -Command "Compress-Archive -Force -Path '{{.BIN_DIR}}/{{.APP_NAME}}.exe','build/windows/portable.txt' -DestinationPath '{{.BIN_DIR}}/{{.APP_NAME}}-amd64-portable.zip'"
 
   run:
     summary: Runs the application
