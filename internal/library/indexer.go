@@ -96,6 +96,11 @@ func NewIndexer(cache *MetadataCache, concurrency int) *Indexer {
 // leaf runs one filesystem/cache operation under the concurrency limit. The
 // slot is never held while waiting for other tasks, so nesting cannot deadlock.
 func (ix *Indexer) leaf(ctx context.Context, fn func()) error {
+	// select picks randomly among ready cases, so with a free slot a cancelled
+	// context would only be noticed half of the time without this check.
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	select {
 	case ix.sem <- struct{}{}:
 	case <-ctx.Done():
