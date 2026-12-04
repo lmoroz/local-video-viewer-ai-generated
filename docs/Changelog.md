@@ -1,5 +1,26 @@
 # Changelog
 
+## [Unreleased] — 2026-12-04 23:27
+
+### Added
+
+- Go library indexer in `internal/library` ([#4](https://github.com/lmoroz/local-video-viewer-ai-generated/issues/4)): `ScanPlaylists`, `ScanPlaylistVideos`, `ScanAllVideos` (newest first), `FindPlaylistPath`, `ClearPlaylistCache`. Playlist IDs, fields and video order match the Node backend on the sample libraries. Not wired into the app yet.
+
+### Changed
+
+- One playlist ID rule (the `id` of `000 - *.info.json`, else the first `[ID]` in the name) for listing, lookup and the all-videos list; the Node backend looked folders up by the bracket only.
+- `ctime` of a video is the file creation time; videos with the same upload date are ordered by path instead of task completion order.
+- Sidecar files (`.info.json`, `.description`, thumbnails) are matched case-insensitively.
+
+### Removed
+
+- The chokidar watcher (the metadata cache revalidates by mtime) and the unused `vInfos` / `durations` playlist fields.
+
+### Fixed
+
+- Scanning 50+ playlist folders no longer deadlocks: the Node backend shared one `p-limit(50)` between playlist tasks and the video tasks they waited for.
+- The all-videos list names a video's playlist after `000 - *.info.json`; the Node backend parsed the first `000 - ` file, often the `.description`, and fell back to the folder name.
+
 ## [Unreleased] — 2026-12-04 23:18
 
 ### Added
