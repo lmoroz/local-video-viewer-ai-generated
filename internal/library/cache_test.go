@@ -248,8 +248,8 @@ func TestIsWithin(t *testing.T) {
 		{sep + "f", sep, true},
 	}
 	for _, tt := range tests {
-		if got := isWithin(tt.path, tt.dir); got != tt.want {
-			t.Errorf("isWithin(%q, %q) = %v, want %v", tt.path, tt.dir, got, tt.want)
+		if got := IsWithin(tt.path, tt.dir); got != tt.want {
+			t.Errorf("IsWithin(%q, %q) = %v, want %v", tt.path, tt.dir, got, tt.want)
 		}
 	}
 }

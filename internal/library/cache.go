@@ -176,7 +176,7 @@ func (c *MetadataCache) ClearPrefix(dir string) int {
 	prefix := filepath.Clean(dir)
 	n := 0
 	for _, key := range c.entries.Keys() {
-		if isWithin(key, prefix) && c.entries.Remove(key) {
+		if IsWithin(key, prefix) && c.entries.Remove(key) {
 			n++
 		}
 	}
@@ -286,10 +286,11 @@ func (c *MetadataCache) write() error {
 	return nil
 }
 
-// isWithin reports whether path is dir itself or lies inside it. Paths are
+// IsWithin reports whether path is dir itself or lies inside it. Both must be
+// cleaned (filepath.Clean); a raw string prefix is not enough. Paths are
 // compared case-insensitively on Windows.
-func isWithin(path, dir string) bool {
-	if len(path) < len(dir) || !samePath(path[:len(dir)], dir) {
+func IsWithin(path, dir string) bool {
+	if dir == "" || len(path) < len(dir) || !samePath(path[:len(dir)], dir) {
 		return false
 	}
 	return len(path) == len(dir) || os.IsPathSeparator(path[len(dir)]) || os.IsPathSeparator(dir[len(dir)-1])
