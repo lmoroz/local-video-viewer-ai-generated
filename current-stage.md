@@ -12,7 +12,8 @@ The desktop shell is being migrated from Electron + Express to Wails v3 + Go, tr
 The app is allowed to be non-functional between steps; the Electron build stays the working one until #7.
 
 - Done: Wails v3 scaffold at the repository root (`main.go`, `go.mod`, `Taskfile.yml`, `build/`): one window serving the embedded `frontend/dist` (#2).
-- Next: Go metadata cache (#3), library indexer (#4), search (#5), HTTP API with range-capped media serving (#6), frontend on the Wails runtime (#7), packaging and removal of `backend/` (#8).
+- Done: Go metadata cache for `*.info.json` in `internal/library` (#3): bounded LRU validated by file mtime and size, persisted to `metadata-cache.v1.json` with a debounced atomic write; not wired into the app yet.
+- Next: library indexer (#4), search (#5), HTTP API with range-capped media serving (#6), frontend on the Wails runtime (#7), packaging and removal of `backend/` (#8).
 
 ## Technology stack
 
