@@ -15,7 +15,8 @@ The app is allowed to be non-functional between steps; the Electron build stays 
 - Done: Go metadata cache for `*.info.json` in `internal/library` (#3): bounded LRU validated by file mtime and size, persisted to `metadata-cache.v1.json` with a debounced atomic write; not wired into the app yet.
 - Done: Go library indexer in `internal/library` (#4): playlists, playlist videos, recursive list of all videos, playlist lookup and per-playlist cache clearing; output checked against the Node backend on `sample/`, `sample-yt-dlp/` and `folder-sample/`; not wired into the app yet.
 - Done: Go title search in `internal/search` (#5): same scoring, query syntax and ranking as the Node backend; results checked identical on 29 queries over the sample libraries; not wired into the app yet.
-- Next: HTTP API with range-capped media serving (#6), frontend on the Wails runtime (#7), packaging and removal of `backend/` (#8).
+- Done: Go HTTP API in `internal/api`, wired into `main.go` (#6): the Express REST shape on the Wails asset server; `/api/file` serves only files inside libraries scanned in the session and redirects to a loopback media server (`127.0.0.1`, random port, per-run token) for real HTTP streaming; the metadata cache lives in `%APPDATA%\LocalVideoViewer\cache` and is saved on exit.
+- Next: frontend on the Wails runtime (#7), packaging and removal of `backend/` (#8).
 
 ## Technology stack
 

@@ -275,7 +275,7 @@ The application installer file will appear in the `dist` folder.
 ### Wails v3 build (migration in progress)
 
 The desktop shell is being migrated from Electron to Wails v3, tracked in [#1](https://github.com/lmoroz/local-video-viewer-ai-generated/issues/1).
-Until the migration is complete, the Electron build above is the working one; the Wails build only opens a window with the frontend, the API is not ported yet.
+Until the migration is complete, the Electron build above is the working one; the Wails build already serves the Go API, but the frontend still talks to the Electron bridge, so its UI does not load data yet.
 
 Requirements: Go 1.26+, the Wails v3 CLI (`go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0`), Node.js.
 

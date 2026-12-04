@@ -1,5 +1,23 @@
 # Changelog
 
+## [Unreleased] — 2026-12-04 23:59
+
+### Added
+
+- Go HTTP API in `internal/api` ([#6](https://github.com/lmoroz/local-video-viewer-ai-generated/issues/6)): `/api/playlists`, `/api/playlist/{id}`, `DELETE /api/playlist/{id}/cache`, `/api/videos`, `/api/search`, `/api/file` with the Express status codes and error texts, mounted into the Wails asset server.
+- Loopback media server: `/api/file` checks access and redirects to `http://127.0.0.1:<random port>/<per-run token>/file`, which streams files with full HTTP range support (Host check, GET/HEAD only). Without it, files are served through the asset server in 2 MB ranges.
+- `main.go` wires the metadata cache (`%APPDATA%\LocalVideoViewer\cache\metadata-cache.v1.json`), indexer, API and media server, and saves the cache on exit.
+
+### Changed
+
+- `/api/file` serves only absolute paths inside libraries scanned in the current session; the Express backend served any file on disk.
+- `.gitattributes` keeps the generated `frontend/bindings` in LF.
+
+### Fixed
+
+- The cache is saved and the media server closed when the window is closed: Wails v3.1.0 runs `OnShutdown` only from `App.Quit()`, not when the last window closes.
+- A cancelled scan stops deterministically: the indexer's semaphore `select` used to pick a free slot over a cancelled context about half of the time.
+
 ## [Unreleased] — 2026-12-04 23:35
 
 ### Added
