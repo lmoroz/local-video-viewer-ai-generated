@@ -2,19 +2,24 @@
   import { onBeforeMount, onBeforeUnmount, onMounted } from 'vue'
   import { fadeIn, fadeOut } from '@/shared/lib/animations.js'
   import useMuddleClickHandler from '@/shared/lib/useMuddleClickHandler.js'
+  import useExternalLinks from '@/shared/lib/useExternalLinks.js'
 
-  const isElectron = 'electronAPI' in window
-
-  onBeforeMount(() => document.addEventListener('auxclick', useMuddleClickHandler))
-  onBeforeUnmount(() => document.removeEventListener('auxclick', useMuddleClickHandler))
-
-  onMounted(() => {
-    if (isElectron) document.body.classList.add('is-electron')
+  onBeforeMount(() => {
+    document.addEventListener('auxclick', useMuddleClickHandler)
+    document.addEventListener('click', useExternalLinks)
+    document.addEventListener('auxclick', useExternalLinks)
   })
+  onBeforeUnmount(() => {
+    document.removeEventListener('auxclick', useMuddleClickHandler)
+    document.removeEventListener('click', useExternalLinks)
+    document.removeEventListener('auxclick', useExternalLinks)
+  })
+
+  onMounted(() => document.body.classList.add('is-desktop'))
 </script>
 
 <template>
-  <WindowTitleBar v-if="isElectron" />
+  <WindowTitleBar />
   <div class="wrapper">
     <router-view v-slot="{ Component }">
       <transition

@@ -55,7 +55,7 @@
     height: 100vh;
 }
 
-body.is-electron {
+body.is-desktop {
     --title-bar-height: 32px;
     background: transparent;
 }

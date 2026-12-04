@@ -16,7 +16,8 @@ The app is allowed to be non-functional between steps; the Electron build stays 
 - Done: Go library indexer in `internal/library` (#4): playlists, playlist videos, recursive list of all videos, playlist lookup and per-playlist cache clearing; output checked against the Node backend on `sample/`, `sample-yt-dlp/` and `folder-sample/`; not wired into the app yet.
 - Done: Go title search in `internal/search` (#5): same scoring, query syntax and ranking as the Node backend; results checked identical on 29 queries over the sample libraries; not wired into the app yet.
 - Done: Go HTTP API in `internal/api`, wired into `main.go` (#6): the Express REST shape on the Wails asset server; `/api/file` serves only files inside libraries scanned in the session and redirects to a loopback media server (`127.0.0.1`, random port, per-run token) for real HTTP streaming; the metadata cache lives in `%APPDATA%\LocalVideoViewer\cache` and is saved on exit.
-- Next: frontend on the Wails runtime (#7), packaging and removal of `backend/` (#8).
+- Done: frontend on the Wails runtime (#7): frameless acrylic window with the custom title bar, middle click opens a route in a new window (`internal/desktop`), external links open in the system browser, relative API URLs, CSP limited to `self` plus the loopback media server. The Wails build works end to end; the Electron build no longer does.
+- Next: packaging and removal of `backend/` (#8).
 
 ## Technology stack
 

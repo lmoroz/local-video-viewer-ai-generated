@@ -13,6 +13,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 
 	"github.com/lmoroz/local-video-viewer-ai-generated/internal/api"
+	"github.com/lmoroz/local-video-viewer-ai-generated/internal/desktop"
 	"github.com/lmoroz/local-video-viewer-ai-generated/internal/library"
 )
 
@@ -56,6 +57,7 @@ func main() {
 	app := application.New(application.Options{
 		Name:        appName,
 		Description: "Local Video Viewer",
+		Services:    []application.Service{application.NewService(&desktop.WindowService{})},
 		Assets: application.AssetOptions{
 			Handler:    application.AssetFileServerFS(assets),
 			Middleware: server.Middleware,
@@ -66,13 +68,7 @@ func main() {
 		OnShutdown: shutdown,
 	})
 
-	app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Title:            "Local Video Viewer",
-		Width:            1280,
-		Height:           800,
-		BackgroundColour: application.NewRGB(15, 15, 15),
-		URL:              "/",
-	})
+	app.Window.NewWithOptions(desktop.WindowOptions("/"))
 
 	err = app.Run()
 	shutdown()
