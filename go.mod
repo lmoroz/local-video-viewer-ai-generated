@@ -4,8 +4,10 @@ go 1.26.0
 
 require (
 	github.com/hashicorp/golang-lru/v2 v2.0.7
+	github.com/reiver/go-porterstemmer v1.0.1
 	github.com/wailsapp/wails/v3 v3.1.0
 	golang.org/x/sync v0.25.0
+	golang.org/x/text v0.44.0
 )
 
 require (
