@@ -1,7 +1,9 @@
 <script setup>
-  const minimize = () => window.electronAPI.minimize()
-  const toggleMaximize = () => window.electronAPI.toggleMaximize()
-  const closeApp = () => window.electronAPI.close()
+  import { Window } from '@wailsio/runtime'
+
+  const minimize = () => Window.Minimise()
+  const toggleMaximize = () => Window.ToggleMaximise()
+  const closeApp = () => Window.Close()
 </script>
 
 <template>
@@ -46,7 +48,7 @@
     height: 32px;
     background-color: rgba(0, 0, 0, 0.4);
     backdrop-filter: blur(10px);
-    -webkit-app-region: drag; /* Electron drag support */
+    --wails-draggable: drag; /* the window is frameless: this bar moves it */
     user-select: none;
     position: fixed;
     top: 0;
@@ -79,7 +81,7 @@
   .window-controls {
     display: flex;
     height: 100%;
-    -webkit-app-region: no-drag; /* Buttons must be clickable */
+    --wails-draggable: no-drag; /* Buttons must be clickable */
   }
 
   .control-btn {

@@ -1,17 +1,14 @@
+import { WindowService } from '@bindings/github.com/lmoroz/local-video-viewer-ai-generated/internal/desktop'
+
+// Middle click on an in-app link opens its route in a new window.
 export default e => {
   if (e.button !== 1) return
-  if (!window.electronAPI) return
-
-  console.log('middleClickHandler e.target = ', e.target)
-  console.log("middleClickHandler e.target.closest('a') = ", e.target.closest('a'))
   const link = e.target.closest('a')
   if (!link) return
-  console.log('middleClickHandler link = ', link)
 
   const href = link.getAttribute('href')
-  console.log('href = ', href)
-  if (href.startsWith('#')) {
+  if (href?.startsWith('#')) {
     e.preventDefault()
-    window.electronAPI.openNewWindow(href.replace('#', ''))
+    WindowService.OpenWindow(href.slice(1)).catch(err => console.error('[OpenWindow]', err))
   }
 }
