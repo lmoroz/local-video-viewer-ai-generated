@@ -1,12 +1,18 @@
 # Changelog
 
-2.0.0 replaces the Electron + Express/TypeScript app (1.2.0) with Wails v3 + Go ([#1](https://github.com/lmoroz/local-video-viewer-ai-generated/issues/1)); the entries dated 2026-12-04/05 below are its steps.
+2.0.0 replaces the Electron + Express/TypeScript app (1.2.0) with Wails v3 + Go ([#1](https://github.com/lmoroz/local-video-viewer/issues/1)); the entries dated 2026-12-04/05 below are its steps.
+
+## [Unreleased] — 2026-12-05 00:46
+
+### Changed
+
+- The repository is renamed to `lmoroz/local-video-viewer`; the Go module path, imports, generated bindings and documentation links follow. Wails derives binding IDs from the module path, so the bindings are regenerated (`WindowService.OpenWindow` changes ID).
 
 ## [2.0.0] — 2026-12-05 00:25
 
 ### Added
 
-- Windows NSIS installer via `wails3 package` ([#8](https://github.com/lmoroz/local-video-viewer-ai-generated/issues/8)): per-user install into `%LOCALAPPDATA%\Programs\LocalVideoViewer` without a UAC prompt, as the electron-builder installer did; ~11 MB instead of the Electron bundle.
+- Windows NSIS installer via `wails3 package` ([#8](https://github.com/lmoroz/local-video-viewer/issues/8)): per-user install into `%LOCALAPPDATA%\Programs\LocalVideoViewer` without a UAC prompt, as the electron-builder installer did; ~11 MB instead of the Electron bundle.
 
 ### Changed
 
@@ -22,7 +28,7 @@
 
 ### Changed
 
-- The frontend runs on the Wails runtime ([#7](https://github.com/lmoroz/local-video-viewer-ai-generated/issues/7)): window controls via `@wailsio/runtime`, title bar dragging via `--wails-draggable`, relative `/api` URLs instead of the Electron port handshake, `is-electron` body class renamed to `is-desktop`.
+- The frontend runs on the Wails runtime ([#7](https://github.com/lmoroz/local-video-viewer/issues/7)): window controls via `@wailsio/runtime`, title bar dragging via `--wails-draggable`, relative `/api` URLs instead of the Electron port handshake, `is-electron` body class renamed to `is-desktop`.
 - Windows are frameless with an acrylic backdrop (`internal/desktop.WindowOptions`), as in the Electron build.
 - Production CSP drops `lmorozlvp:` and `localhost:*`; images and media allow only `self` and the loopback media server (`http://127.0.0.1:*`) instead of any `http:`.
 - Vite's dev server binds `127.0.0.1:9245`, which `wails3 dev` proxies to (the default `localhost` resolved to IPv6 only).
@@ -40,7 +46,7 @@
 
 ### Added
 
-- Go HTTP API in `internal/api` ([#6](https://github.com/lmoroz/local-video-viewer-ai-generated/issues/6)): `/api/playlists`, `/api/playlist/{id}`, `DELETE /api/playlist/{id}/cache`, `/api/videos`, `/api/search`, `/api/file` with the Express status codes and error texts, mounted into the Wails asset server.
+- Go HTTP API in `internal/api` ([#6](https://github.com/lmoroz/local-video-viewer/issues/6)): `/api/playlists`, `/api/playlist/{id}`, `DELETE /api/playlist/{id}/cache`, `/api/videos`, `/api/search`, `/api/file` with the Express status codes and error texts, mounted into the Wails asset server.
 - Loopback media server: `/api/file` checks access and redirects to `http://127.0.0.1:<random port>/<per-run token>/file`, which streams files with full HTTP range support (Host check, GET/HEAD only). Without it, files are served through the asset server in 2 MB ranges.
 - `main.go` wires the metadata cache (`%APPDATA%\LocalVideoViewer\cache\metadata-cache.v1.json`), indexer, API and media server, and saves the cache on exit.
 
@@ -58,7 +64,7 @@
 
 ### Added
 
-- Go title search in `internal/search` ([#5](https://github.com/lmoroz/local-video-viewer-ai-generated/issues/5)): `"exact phrase"`, `+required` terms and plain words, scored by phrase / exact word / stem / substring, ranked by score, upload date, then en-US title collation. Results match the Node backend on the sample libraries. Not wired into the app yet.
+- Go title search in `internal/search` ([#5](https://github.com/lmoroz/local-video-viewer/issues/5)): `"exact phrase"`, `+required` terms and plain words, scored by phrase / exact word / stem / substring, ranked by score, upload date, then en-US title collation. Results match the Node backend on the sample libraries. Not wired into the app yet.
 - Russian stemmer ported line by line from `natural`'s `PorterStemmerRu` (identical output on 27k Russian words); English uses the classic Porter stemmer (`reiver/go-porterstemmer`), as `natural` did.
 
 ### Fixed
@@ -69,7 +75,7 @@
 
 ### Added
 
-- Go library indexer in `internal/library` ([#4](https://github.com/lmoroz/local-video-viewer-ai-generated/issues/4)): `ScanPlaylists`, `ScanPlaylistVideos`, `ScanAllVideos` (newest first), `FindPlaylistPath`, `ClearPlaylistCache`. Playlist IDs, fields and video order match the Node backend on the sample libraries. Not wired into the app yet.
+- Go library indexer in `internal/library` ([#4](https://github.com/lmoroz/local-video-viewer/issues/4)): `ScanPlaylists`, `ScanPlaylistVideos`, `ScanAllVideos` (newest first), `FindPlaylistPath`, `ClearPlaylistCache`. Playlist IDs, fields and video order match the Node backend on the sample libraries. Not wired into the app yet.
 
 ### Changed
 
@@ -90,7 +96,7 @@
 
 ### Added
 
-- Go metadata cache for yt-dlp `*.info.json` files in `internal/library` ([#3](https://github.com/lmoroz/local-video-viewer-ai-generated/issues/3)): keeps only the fields the UI needs, revalidates entries by file mtime and size, bounded LRU (15000 entries), persisted to `metadata-cache.v1.json` with a debounced atomic write and a `Close` that waits for an in-flight save. Not wired into the app yet.
+- Go metadata cache for yt-dlp `*.info.json` files in `internal/library` ([#3](https://github.com/lmoroz/local-video-viewer/issues/3)): keeps only the fields the UI needs, revalidates entries by file mtime and size, bounded LRU (15000 entries), persisted to `metadata-cache.v1.json` with a debounced atomic write and a `Close` that waits for an in-flight save. Not wired into the app yet.
 - `.gitattributes` keeps Go sources, `go.mod` and `go.sum` in LF, so `core.autocrlf` no longer makes `gofmt -l` flag every file.
 
 ### Changed
@@ -105,7 +111,7 @@
 
 ### Added
 
-- Wails v3 project scaffold at the repository root: `main.go` (single window serving the embedded `frontend/dist`), `go.mod` (Go 1.26, Wails v3.1.0), `Taskfile.yml` and Windows-only `build/` assets with product info and NSIS installer config ([#2](https://github.com/lmoroz/local-video-viewer-ai-generated/issues/2)).
+- Wails v3 project scaffold at the repository root: `main.go` (single window serving the embedded `frontend/dist`), `go.mod` (Go 1.26, Wails v3.1.0), `Taskfile.yml` and Windows-only `build/` assets with product info and NSIS installer config ([#2](https://github.com/lmoroz/local-video-viewer/issues/2)).
 - `build:dev` script in `frontend/package.json`, required by `wails3 dev`.
 - Generated Wails bindings in `frontend/bindings/`.
 

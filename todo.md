@@ -1,6 +1,6 @@
 # Project To-Do List
 
-## Electron → Wails v3 migration ([#1](https://github.com/lmoroz/local-video-viewer-ai-generated/issues/1))
+## Electron → Wails v3 migration ([#1](https://github.com/lmoroz/local-video-viewer/issues/1))
 
 - [x] #2 Wails v3 scaffold: Go module and app shell
 - [x] #3 Go: metadata cache for `*.info.json`
