@@ -44,8 +44,7 @@
 
 This application is a YouTube clone for viewing videos stored on a computer.
 
-Stack: vite + vue.js 3 + vue-router 4 + eslint + prettier +
-[videojs](https://videojs.org/) + tailwindcss + express.js
+Stack: [Wails v3](https://v3.wails.io/) + Go 1.26 (backend) + vite + vue.js 3 + vue-router 4 + eslint + prettier + [videojs](https://videojs.org/) + tailwindcss
 
 ---
 
@@ -67,11 +66,11 @@ A detailed description of the current state of the project and architecture
 - [Final result](#final-result)
 - [Launch and Build](#launch-and-build)
   - [Prerequisites](#prerequisites)
-  - [Development Mode](#development-mode)
-  - [Running in Electron (Dev) mode](#running-in-electron-dev-mode)
-  - [Building the Application (Production Build)](#building-the-application-production-build)
-- [To create an installation file in two steps (exe/installer)](#to-create-an-installation-file-in-two-steps-exe-and-installer)
-- [To create the installer file in one step](#to-create-the-installer-file-in-one-step)
+  - [Development mode](#development-mode)
+  - [Production build](#production-build)
+  - [Installer](#installer)
+  - [Checks](#checks)
+  - [Course processing script](#course-processing-script)
 
 ---
 
@@ -101,12 +100,7 @@ A detailed description of the current state of the project and architecture
 
 - Each playlist folder contains a set of video files, covers, and technical
   data for each video in json format
-- A template for implementing the application has already been created in the
-  @frontend and @backend folders
-- The @backend folder contains server.ts — a third-party sample of a local
-  server for processing requests from the frontend to parse folders on the
-  computer. It needs to be converted to express.js-server and supplemented
-  with the necessary functionality
+- The original task started from templates in the @frontend and @backend folders (an Express/Electron backend); since 2.0.0 the backend is written in Go (`main.go`, `internal/`) and the app runs on Wails v3
 
 ## Application features
 
@@ -184,112 +178,62 @@ A detailed description of the current state of the project and architecture
 
 ## Launch and Build
 
+The app is a Windows desktop application on Wails v3 with a Go backend (since 2.0.0; up to 1.2.0 it was Electron + Express, see [#1](https://github.com/lmoroz/local-video-viewer-ai-generated/issues/1)).
+Architecture and platform quirks are described in [current-stage.md](current-stage.md).
+
 ### Prerequisites
 
-- Node.js (lts version recommended)
-- Installed dependencies in folders `local-video-viewer-ai-generated/backend`
-  and `local-video-viewer-ai-generated/frontend`
+- Go 1.26+
+- Wails v3 CLI: `go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0` (check with `wails3 doctor`)
+- Node.js (LTS)
+- For the installer only: NSIS (`winget install NSIS.NSIS`), with `C:\Program Files (x86)\NSIS` added to `PATH`
+
+Frontend dependencies are installed by the build tasks; to install them manually:
 
 ```bash
-# Installing dependencies
 cd frontend
-npm install
-
-cd ../backend
 npm install
 ```
 
 ### Development mode
 
-For development, it is recommended to run the backend and frontend separately
-for Hot Module Replacement (HMR) to work.
-
-1. **Running the Backend (API Server)**
-
-   ```bash
-   cd backend
-   npm start
-   # The server will be launched at http://localhost:3000
-   ```
-
-2. **Launching Frontend (Vite Dev Server)**
-
-   ```bash
-   cd frontend
-   npm run dev
-   # The application will be available via the link in the terminal
-   # (usually http://localhost:5173)
-   ```
-
-### Running in Electron (Dev) mode
-
-If you need to check the operation inside the Electron window:
-
-1. Build the frontend (since electron-main.js loads static files or
-   <http://localhost:3000>, which distributes static files in the current
-   configuration):
-
-   ```bash
-   cd frontend
-   npm run build
-   ```
-
-2. Run Electron from the backend folder:
-
-   ```bash
-   cd backend
-   npm run electron:dev
-   ```
-
-### Building the application (Production Build)
-
-#### To create an installation file in two steps (exe and installer)
-
-1. **Frontend build**
-
-   ```bash
-   cd frontend
-   npm run build
-   ```
-
-   This will create a `dist` folder inside `frontend`.
-
-2. **Building the Backend and Installer**
-
-   ```bash
-   cd backend
-   npm run dist
-   ```
-
-   The application installer file will appear in the `dist` folder.
-
-#### To create the installer file in one step
-
-```bash
-cd backend
-npm run bundle
-```
-
-The application installer file will appear in the `dist` folder.
-
-### Wails v3 build (migration in progress)
-
-The desktop shell is being migrated from Electron to Wails v3, tracked in [#1](https://github.com/lmoroz/local-video-viewer-ai-generated/issues/1).
-Since #7 the Wails build is the working one: the frontend uses the Wails runtime and the Go API.
-The Express/Electron instructions above no longer work (the frontend has no Electron bridge any more); they are removed together with `backend/` in #8.
-
-Requirements: Go 1.26+, the Wails v3 CLI (`go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0`), Node.js.
-
-Development (Vite on `127.0.0.1:9245` with HMR, Go rebuilt on change):
+Starts Vite on `127.0.0.1:9245` with HMR and rebuilds the Go app on changes:
 
 ```bash
 wails3 dev
 ```
 
-Production build:
+The frontend needs the Go backend, so `npm run dev` alone shows no data.
+
+### Production build
 
 ```bash
 wails3 build
 ```
 
 The executable appears in `bin/LocalVideoViewer.exe`.
+
+### Installer
+
+```bash
+wails3 package
+```
+
+The NSIS installer appears in `bin/LocalVideoViewer-amd64-installer.exe`.
+It installs per user into `%LOCALAPPDATA%\Programs\LocalVideoViewer` without admin rights; the metadata cache lives in `%APPDATA%\LocalVideoViewer\cache`.
+
+### Checks
+
+```bash
+go vet ./...
+go test -race ./...
+cd frontend && npx eslint .
+```
+
+### Course processing script
+
+`scripts/process-courses.js` converts manually downloaded course folders into the yt-dlp layout (needs ffmpeg/ffprobe in `PATH`); see [scripts/README.md](scripts/README.md).
+
+```bash
+node scripts/process-courses.js /path/to/courses --dry-run --verbose
+```

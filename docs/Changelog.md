@@ -1,6 +1,24 @@
 # Changelog
 
-## [Unreleased] — 2026-12-05 00:16
+2.0.0 replaces the Electron + Express/TypeScript app (1.2.0) with Wails v3 + Go ([#1](https://github.com/lmoroz/local-video-viewer-ai-generated/issues/1)); the entries dated 2026-12-04/05 below are its steps.
+
+## [2.0.0] — 2026-12-05 00:25
+
+### Added
+
+- Windows NSIS installer via `wails3 package` ([#8](https://github.com/lmoroz/local-video-viewer-ai-generated/issues/8)): per-user install into `%LOCALAPPDATA%\Programs\LocalVideoViewer` without a UAC prompt, as the electron-builder installer did; ~11 MB instead of the Electron bundle.
+
+### Changed
+
+- Version 2.0.0 in `frontend/package.json` and `build/config.yml` (exe metadata and installer).
+- `scripts/process-courses.js` runs from the repository root (`node scripts/process-courses.js`); it uses only built-in Node modules.
+- `readme.md` and `current-stage.md` describe the Wails/Go app, its architecture and the platform quirks found during the migration.
+
+### Removed
+
+- `backend/`: Electron main/preload, Express server, electron-builder config, the TypeScript services and their Vitest suites (ported to Go in #3–#6).
+
+## [2.0.0] — 2026-12-05 00:16
 
 ### Changed
 
@@ -18,7 +36,7 @@
 
 - Electron bridge usage in the frontend (`window.electronAPI`, `window.__BACKEND_URL__`). The Electron build and the Express dev setup no longer work; they are removed in #8.
 
-## [Unreleased] — 2026-12-04 23:59
+## [2.0.0] — 2026-12-04 23:59
 
 ### Added
 
@@ -36,7 +54,7 @@
 - The cache is saved and the media server closed when the window is closed: Wails v3.1.0 runs `OnShutdown` only from `App.Quit()`, not when the last window closes.
 - A cancelled scan stops deterministically: the indexer's semaphore `select` used to pick a free slot over a cancelled context about half of the time.
 
-## [Unreleased] — 2026-12-04 23:35
+## [2.0.0] — 2026-12-04 23:35
 
 ### Added
 
@@ -47,7 +65,7 @@
 
 - A Russian word whose stem took the derivational branch without a derivational suffix no longer crashes the search (`natural` threw a `TypeError` there).
 
-## [Unreleased] — 2026-12-04 23:27
+## [2.0.0] — 2026-12-04 23:27
 
 ### Added
 
@@ -68,7 +86,7 @@
 - Scanning 50+ playlist folders no longer deadlocks: the Node backend shared one `p-limit(50)` between playlist tasks and the video tasks they waited for.
 - The all-videos list names a video's playlist after `000 - *.info.json`; the Node backend parsed the first `000 - ` file, often the `.description`, and fell back to the folder name.
 
-## [Unreleased] — 2026-12-04 23:18
+## [2.0.0] — 2026-12-04 23:18
 
 ### Added
 
@@ -83,7 +101,7 @@
 
 - Clearing a playlist's cache no longer also clears sibling folders whose names start with the same string (`…/Course` vs `…/Course 2`); the Node backend compared raw string prefixes.
 
-## [Unreleased] — 2026-12-04 23:09
+## [2.0.0] — 2026-12-04 23:09
 
 ### Added
 
