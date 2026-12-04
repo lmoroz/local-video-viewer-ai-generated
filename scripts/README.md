@@ -7,50 +7,50 @@
 Обработка курсов в указанной папке:
 
 ```bash
-# Из папки backend
-npm run process-courses -- /path/to/courses
+# Из корня репозитория
+node scripts/process-courses.js /path/to/courses
 
 # Windows (полный путь)
-npm run process-courses -- "E:\Downloads\Courses"
+node scripts/process-courses.js "E:\Downloads\Courses"
 
 # Linux/Mac (полный путь)
-npm run process-courses -- "/home/user/courses"
+node scripts/process-courses.js "/home/user/courses"
 
 # Относительный путь
-npm run process-courses -- ../sample
-npm run process-courses -- "./my-courses"
+node scripts/process-courses.js sample
+node scripts/process-courses.js "./my-courses"
 ```
 
 ### Dry-run режим (тестирование без изменений)
 
 ```bash
-npm run process-courses -- /path/to/courses --dry-run --verbose
+node scripts/process-courses.js /path/to/courses --dry-run --verbose
 ```
 
 ### Verbose режим (подробный вывод)
 
 ```bash
-npm run process-courses -- /path/to/courses --verbose
+node scripts/process-courses.js /path/to/courses --verbose
 ```
 
 ### Комбинированные флаги
 
 ```bash
 # Dry-run + verbose
-npm run process-courses -- /path/to/courses --dry-run --verbose
+node scripts/process-courses.js /path/to/courses --dry-run --verbose
 ```
 
 ## Примеры
 
 ```bash
 # Обработать sample папку
-npm run process-courses -- ../sample
+node scripts/process-courses.js sample
 
 # Проверить что будет сделано (без изменений)
-npm run process-courses -- "E:\Downloads\JavaScript Courses" --dry-run --verbose
+node scripts/process-courses.js "E:\Downloads\JavaScript Courses" --dry-run --verbose
 
 # Обработать с подробным выводом
-npm run process-courses -- "/mnt/data/courses" --verbose
+node scripts/process-courses.js "/mnt/data/courses" --verbose
 ```
 
 ## Что делает скрипт

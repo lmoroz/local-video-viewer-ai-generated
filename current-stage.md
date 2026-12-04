@@ -2,49 +2,40 @@
 
 ## Project essence
 
-A YouTube clone for viewing local video files. The application consists of a
-backend server (Express/Electron) for reading the file system and a frontend
-client (Vue 3) for displaying the interface.
+A YouTube clone for viewing local video files downloaded with yt-dlp.
+It is a Windows desktop app on [Wails v3](https://v3.wails.io/): a Go backend reads the library from disk and serves it over HTTP to a Vue 3 frontend running in WebView2.
 
-## Migration status
+## History
 
-The desktop shell is being migrated from Electron + Express to Wails v3 + Go, tracked in [#1](https://github.com/lmoroz/local-video-viewer-ai-generated/issues/1) and delivered in sub-issues #2–#8.
-The app is allowed to be non-functional between steps; the Electron build stays the working one until #7.
-
-- Done: Wails v3 scaffold at the repository root (`main.go`, `go.mod`, `Taskfile.yml`, `build/`): one window serving the embedded `frontend/dist` (#2).
-- Done: Go metadata cache for `*.info.json` in `internal/library` (#3): bounded LRU validated by file mtime and size, persisted to `metadata-cache.v1.json` with a debounced atomic write; not wired into the app yet.
-- Done: Go library indexer in `internal/library` (#4): playlists, playlist videos, recursive list of all videos, playlist lookup and per-playlist cache clearing; output checked against the Node backend on `sample/`, `sample-yt-dlp/` and `folder-sample/`; not wired into the app yet.
-- Done: Go title search in `internal/search` (#5): same scoring, query syntax and ranking as the Node backend; results checked identical on 29 queries over the sample libraries; not wired into the app yet.
-- Done: Go HTTP API in `internal/api`, wired into `main.go` (#6): the Express REST shape on the Wails asset server; `/api/file` serves only files inside libraries scanned in the session and redirects to a loopback media server (`127.0.0.1`, random port, per-run token) for real HTTP streaming; the metadata cache lives in `%APPDATA%\LocalVideoViewer\cache` and is saved on exit.
-- Done: frontend on the Wails runtime (#7): frameless acrylic window with the custom title bar, middle click opens a route in a new window (`internal/desktop`), external links open in the system browser, relative API URLs, CSP limited to `self` plus the loopback media server. The Wails build works end to end; the Electron build no longer does.
-- Next: packaging and removal of `backend/` (#8).
+Up to 1.2.0 the app was Electron + an Express/TypeScript backend.
+In 2.0.0 it was rewritten on Wails v3 + Go, tracked in the epic [#1](https://github.com/lmoroz/local-video-viewer-ai-generated/issues/1) and delivered in sub-issues #2–#8; the issues and their comments hold the measurements behind the decisions below.
 
 ## Technology stack
 
+### Desktop shell
+
+- **Framework**: Wails v3.1.0 (WebView2), Windows only
+- **Installer**: NSIS via `wails3 package`, per-user install without admin rights
+
 ### Backend
 
-- **Runtime**: Node.js
-- **Framework**: Express.js
-- **Desktop Wrapper**: Electron
-- **Language**: TypeScript
-- **Key Libraries**:
-  - `fs-extra` (working with the file system)
-  - `cors` (CORS configuration)
-  - `lru-cache` (In-Memory cache)
-  - `p-limit` (concurrency limiter)
-  - `chokidar` (filesystem changes handler)
-  - `zod` (validation)
-  - `pino` (logging)
-  - `natural` (text processing)
-  - **Linting**: Eslint, Prettier
+- **Language**: Go 1.26, module at the repository root
+- **HTTP**: `net/http` (`ServeMux` routing), mounted into the Wails asset server
+- **Key libraries**:
+  - `hashicorp/golang-lru/v2` (metadata cache)
+  - `golang.org/x/sync/errgroup` (concurrent scanning)
+  - `golang.org/x/text` (normalisation, collation)
+  - `reiver/go-porterstemmer` (English stemming; Russian is a port of `natural`'s `PorterStemmerRu`)
+- **Tests**: `go test -race ./...`
 
 ### Frontend
 
 - **Build Tool**: Vite
 - **Framework**: Vue 3 (Script Setup)
-- **Routing**: Vue Router 4 (Lazy Loading)
+- **Routing**: Vue Router 4 (hash history, lazy loading)
 - **UI/Styling**: TailwindCSS v4, Bootstrap Icons
 - **Video Player**: Video.js + @videojs/http-streaming
+- **Desktop runtime**: `@wailsio/runtime` (window controls, system browser, Go bindings)
 - **Utilities**: axios, @vueuse/core
 - **Linting**: Eslint, Prettier
 
@@ -57,40 +48,29 @@ The app is allowed to be non-functional between steps; the Electron build stays 
   - Grouping videos (by date, author, **playlist**).
   - Sorting/grouping control on the Search tab.
   - Saving view settings between sessions.
-  - **Synchronized sorting**: Playlist sorting preference is preserved
-    when navigating to the video player.
-- View a general list of all videos in a folder sorted by date
-  (using metadata titles).
-- View search results (integrated into the main page).
-- View a list of videos in a playlist (with **fixed** auto-scrolling
-  to the current video and a counter).
-- Viewing videos (Video.js).
+  - **Synchronized sorting**: Playlist sorting preference is preserved when navigating to the video player.
+- View a general list of all videos in a folder sorted by date (using metadata titles).
+- Search by title: `"exact phrase"`, `+required` terms, Russian and English stemming.
+- View a list of videos in a playlist (with auto-scrolling to the current video and a counter).
+- Viewing videos (Video.js), resuming from the saved position.
 - **Full chapters support**:
   - Chapters are extracted from `*.info.json` files and cached.
   - Interactive chapters sidebar with seek functionality.
   - Current chapter name displayed in video player controls.
   - Chapter markers on video timeline.
-- **Smart playlist naming**: Extracts playlist titles from
-  `000 - *.info.json` metadata in `scanAllVideos`.
+- **Smart playlist naming**: playlist titles come from `000 - *.info.json`.
 - ID-based routing.
 - Global "Home" button.
 - Dark theme with **Glassmorphism effects** in the header.
 - Video viewing progress (Local Storage) displayed on video cards.
-- **Improved 'Back' button behavior**: Mimics browser history navigation
-  (window.history) with fallback logic.
-- **Smart Scroll Restoration**: Remembers scroll position on the Home page
-  when navigating away and restores it upon return.
-- **UI/UX Improvements**:
-  - Removed fixed `--title-bar-height` CSS variable (switched to `top: 0`).
-  - Wider max-width container (90% instead of 7xl) on the home page.
-  - Added 5-column layout support for 2XL screens.
-  - Polished card styles (gradient badges for meta information).
-  - Minor formatting and whitespace cleanup.
+- **Improved 'Back' button behavior**: Mimics browser history navigation (window.history) with fallback logic.
+- **Smart Scroll Restoration**: Remembers scroll position on the Home page when navigating away and restores it upon return.
+- **Desktop window**: frameless with an acrylic backdrop and a custom title bar; middle click on an in-app link opens it in a new window; external links open in the system browser.
 - **Playlist Cache Management**:
-  - Added "Clear Cache" button on playlist pages (floating button, bottom-right).
+  - "Clear Cache" button on playlist pages (floating button, bottom-right).
   - Clears cached metadata for a specific playlist and all its videos.
   - Automatically reloads playlist data after cache clearing.
-  - Cache-busting mechanism to prevent browser HTTP caching (304 Not Modified).
+  - Cache-busting parameter on the reload.
   - Visual feedback with loading indicator during cache operations.
 
 ## Project Structure
@@ -98,110 +78,96 @@ The app is allowed to be non-functional between steps; the Electron build stays 
 ### File Tree
 
 ```text
-
 .
-├── backend/                  # Backend app part (Node.js + Electron)
-│   ├── cache/                # File cache folder
-│   ├── dist/                 # Backend compiled code
-│   ├── src/                  # Separated backend logic sources
-│   │   ├── config/           # config folder
-│   │   ├── controllers/      # handlers for api controllers
-│   │   ├── electron/         # Electron specific code
-│   │   │   ├── main.ts       # Electron entry point (Main Process)
-│   │   │   └── preload.ts    # Preload script
-│   │   ├── routes/           # api routes
-│   │   ├── schemas/          # Zod validation schemas
-│   │   ├── services/         # Business logic services
-│   │   ├── utils/            # Utilities
-│   │   └── server.ts         # Express server entry point
-│   ├── build-installer.js    # (electron-builder)
-│   ├── .env                  # Backend environment settings
-│   ├── tsconfig.json         # TypeScript config
-│   ├── package.json          # Backend dependencies
-│   └── icon.png              # App icon
-│
-├── scripts/                  # Utility scripts
-│   ├── process-courses.js    # Course processing automation
-│   └── README.md             # Scripts documentation
-│
-├── frontend/                 # Frontend app part (Vue 3 + Vite)
+├── main.go                   # Wails app: cache, indexer, API, media server, windows, shutdown
+├── go.mod / go.sum           # Go module (Go 1.26, Wails v3.1.0)
+├── Taskfile.yml              # wails3 build / dev / package tasks
+├── internal/
+│   ├── library/              # *.info.json cache (LRU, persisted) and the library indexer
+│   ├── search/               # Title search, RU/EN stemming
+│   ├── api/                  # REST API on the asset server, loopback media server
+│   └── desktop/              # Window options, WindowService (bound to the frontend)
+├── build/
+│   ├── config.yml            # Product info and version (source of exe/installer metadata)
+│   ├── appicon.png           # App icon source
+│   ├── Taskfile.yml          # Common build tasks
+│   └── windows/              # Windows icon, manifest, exe metadata, NSIS installer script
+├── frontend/                 # Vue 3 + Vite (FSD)
+│   ├── bindings/             # Generated Go bindings (wails3 generate bindings)
 │   ├── public/               # Static resources
-│   ├── src/                  # Sources (FSD Architecture)
-│   │   ├── app/              # app initialization
-│   │   │   ├── assets/       # global styles and assets
-│   │   │   ├── providers/    # providers config (router)
-│   │   │   ├── App.vue       # Root component
-│   │   │   └── main.js       # Entry point
-│   │   ├── entities/         # Business-entities
-│   │   │   ├── settings/     # Settings model (useSettings)
-│   │   │   └── video/        # Video info and description (VideoInfo)
-│   │   ├── features/         # Functional modules
-│   │   │   ├── filesystem/   # Path selection (PathInput)
-│   │   │   ├── search/       # Search functionality (SearchInput)
-│   │   ├── pages/            # App pages (Flat hierarchy)
-│   │   │   ├── home/         # Home page (ui/HomePage.vue)
-│   │   │   ├── playlist/     # Playlist page (ui/PlaylistPage.vue)
-│   │   │   ├── search/       # Search results page (ui/SearchPage.vue)
-│   │   │   └── video/        # Video view page (ui/VideoPage.vue)
-│   │   ├── shared/           # Shared entities
-│   │   │   ├── api/          # API-client
-│   │   │   ├── lib/          # Utils (utils.js, animations.js)
-│   │   │   └── ui/           # Shared UI components
-│   │   ├── widgets/          # Standalone UI blocks
-│   │   │   ├── chapters-sidebar/ # Chapters sidebar
-│   │   │   ├── home-button/      # Global home navigation button
-│   │   │   ├── just-button/      # Generic button component
-│   │   │   ├── list-card/        # Card component for lists
-│   │   │   ├── playlist-sidebar/ # Playlist sidebar
-│   │   │   ├── sticky-header/    # Common sticky header
-│   │   │   ├── video-list/       # List of videos
-│   │   │   ├── video-player/     # Video player wrapper
-│   │   │   └── window-title-bar/ # Custom title bar
-│   │   ├── index.html        # HTML template
-│   │   ├── vite.config.js    # Vite config
-│   │   └── package.json      # Frontend dependencies
-│
-├── current-stage.md          # Project state
-├── readme.md                 # Technical specifications and launch instructions
-└── todo.md                   # Todo list
+│   ├── src/
+│   │   ├── app/              # App.vue, main.js, router, global styles
+│   │   ├── entities/         # settings (useSettings), video (VideoInfo)
+│   │   ├── features/         # filesystem (PathInput), search (SearchInput)
+│   │   ├── pages/            # home, playlist, search, video
+│   │   ├── shared/           # api client, lib (utils, animations, link handlers), ui
+│   │   └── widgets/          # video-player, playlist-sidebar, chapters-sidebar, sticky-header,
+│   │                         # home-button, list-card, video-list, window-title-bar, just-button
+│   ├── index.html
+│   ├── vite.config.js        # Vite, CSP, Wails plugin, @bindings alias
+│   └── package.json
+├── scripts/                  # process-courses.js (standalone Node CLI) and its README
+├── docs/Changelog.md
+├── current-stage.md          # This file
+├── readme.md                 # Specification and launch instructions
+└── todo.md
 ```
 
-### Purpose of the main modules
+## Architecture
 
-#### Backend Services
+### Request flow
 
-- **`server.ts`**: Express application. Responsible for:
-  - Scanning directories (`/api/playlists`).
-  - Retrieving playlist details (`/api/playlist/:id`).
-  - Streaming video files (`/api/video`).
-  - Searching for videos (`/api/search`).
-  - CORS configuration for development.
-- **`electron/main.ts`**: Creates the application window.
-  Runs `server.ts` logic. Manages the lifecycle.
+1. The window loads the embedded `frontend/dist` from the Wails asset server (`http://wails.localhost`).
+2. The frontend calls `/api/*` on the same origin; `api.Server.Middleware` takes those requests before the asset handler.
+3. JSON endpoints scan the library through `library.Indexer`, which reads metadata through `library.MetadataCache`.
+4. `<img>`/`<video>` sources are `/api/file?path=...`; the server checks access and answers `302` to the loopback media server, which streams the file with full HTTP range support.
 
-#### Frontend (FSD Architecture)
+### Backend modules
 
-- **`app`**: Initialization layer. Contains global styles, router,
-  and entry point.
-- **`pages`**: Flat page slices. Collect widgets and features
-  to display specific routes (`HomePage`, `VideoPage`, etc).
+- **`internal/library`**
+  - `MetadataCache`: parsed `*.info.json` by path, valid while file mtime and size match; LRU of 15000 entries; persisted to `%APPDATA%\LocalVideoViewer\cache\metadata-cache.v1.json` with a debounced atomic write; `Close` flushes and waits for an in-flight save.
+  - `Indexer`: playlists (folders with a `000 - ` file), playlist videos, a recursive list of all videos (newest first), playlist lookup and per-playlist cache clearing. One playlist ID rule everywhere: the `id` of `000 - *.info.json`, else the first `[ID]` in the first `000 - ` file name. Concurrency is a semaphore taken only around single filesystem/cache operations, so nested scans cannot deadlock.
+- **`internal/search`**: query parsing, scoring (phrase 100, word 50, stem 30, substring 10), ranking (score, upload date, en-US collation). Stemming keeps exact parity with the former Node backend.
+- **`internal/api`**: `/api/playlists`, `/api/playlist/{id}`, `DELETE /api/playlist/{id}/cache`, `/api/videos`, `/api/search`, `/api/file`. Files are served only for absolute paths inside libraries scanned in the current session.
+  - Media server: `127.0.0.1`, random port, random per-run path token, `Host` check, GET/HEAD only. If it cannot start, `/api/file` serves files itself in 2 MB ranges.
+- **`internal/desktop`**: `WindowOptions` (frameless, translucent, acrylic, 1280×800) and `WindowService.OpenWindow(route)`, which accepts in-app paths only.
+- **`main.go`**: wires everything; shutdown (media server, cache flush) runs both in `OnShutdown` and after `app.Run()` returns.
+
+### Frontend (FSD Architecture)
+
+- **`app`**: Initialization layer. Contains global styles, router, and entry point; registers the middle-click and external-link handlers.
+- **`pages`**: Flat page slices. Collect widgets and features to display specific routes (`HomePage`, `VideoPage`, etc).
 - **`widgets`**: Large independent blocks.
-  - **`VideoPlayer`**: Wrapper over Video.js with custom UI.
+  - **`VideoPlayer`**: Wrapper over Video.js with custom UI; restores the saved position.
   - **`PlaylistSidebar`**: Sidebar with a list of videos.
-  - **`WindowTitleBar`**: Custom title bar for Electron
-    (Windows-style controls).
+  - **`WindowTitleBar`**: Custom title bar (Wails runtime window controls, `--wails-draggable`).
   - **`HomeButton`**: Navigation button to return to the home page.
   - **`JustButton`**: Generic button component.
   - **`StickyHeader`**: Unified sticky header for pages.
 - **`features`**: Specific user scenarios.
-  - **`PathInput`**: Entering the path to the history folder.
+  - **`PathInput`**: Entering the path to the library folder.
   - **`SearchInput`**: Global search.
 - **`entities`**: Business logic and data models.
-  - **`useSettings`**: `ref`/`reactive`-based store for storing
-    settings (volume, history).
+  - **`useSettings`**: `useStorage`-based settings (volume, path history, sorting, progress).
 - **`shared`**: Reusable infrastructure code.
-  - **`api`**: Axios client.
-  - **`lib`**: Formatting utilities.
+  - **`api`**: Axios client on relative `/api` URLs.
+  - **`lib`**: Formatting utilities, animations, `useMuddleClickHandler` (new window), `useExternalLinks` (system browser).
+
+## Platform quirks
+
+Facts about Wails v3.1.0 / WebView2 on Windows that shaped the code; each was found by measurement or a live check.
+
+- **The asset server buffers whole responses** before handing them to WebView2 (`internal/assetserver/webview/responsewriter_windows.go` in Wails). Serving a 1.4 GB video through it crashed the process (out of memory). Hence capped ranges as a fallback and the loopback media server as the main path.
+- **Seeking right after load reads an MKV linearly.** The player restores the saved position immediately; Chromium then scans the file until the demuxer has its index. In 2 MB asset-server ranges that took 3–13 s per seek on a 1.4 GB file; over the loopback server 0.3–0.9 s (numbers in #6).
+- **`304` becomes `500`.** The asset server rewrites `304 Not Modified` to `500` (WebView2 hangs on 304), so asset-server file responses carry no `Last-Modified`/`ETag` and conditional request headers are dropped.
+- **`fetch()` across the media redirect needs CORS.** `<video>` and `<img>` follow the cross-origin redirect fine; the frontend never fetches files with `Range`.
+- **`OnShutdown` does not run when the last window closes**; only `App.Quit()` triggers it. `main.go` also runs shutdown after `app.Run()` returns.
+- **`target="_blank"` is not handled** by Wails: WebView2 would open a bare popup. External links go to `Browser.OpenURL`.
+- **Every exported method of a bound service becomes a frontend binding**, with models for its parameter types. Services stay minimal and use `application.Get()`.
+- **`wails3 dev` proxies to tcp4 `127.0.0.1`**, while Vite's default `localhost` may bind `::1` only; `vite.config.js` pins `127.0.0.1:9245`.
+- **`wails3 update build-assets`** recreates `build/darwin|ios|linux` on every run (they are gitignored), and `wails3 generate icons` needs `-macfilename ""` on a Windows-only layout.
+- **The console shows a `404` for `/wails/custom.js`**: an optional hook the Wails runtime always requests; the path is handled by Wails itself.
+- **Node's `fs.readdir` on Windows returned names sorted by bytes** (not the raw NTFS order); `os.ReadDir` matches it, and the playlist "default" sort relies on it.
 
 ## Utilities
 
@@ -221,12 +187,11 @@ Automated tool for processing manually downloaded courses into a format compatib
 - Idempotency (safe to run multiple times)
 - Deterministic IDs (SHA-256)
 
-**Usage:**
+**Usage** (from the repository root):
 
 ```bash
-cd backend
-npm run process-courses -- /path/to/courses
-npm run process-courses -- ../sample --dry-run --verbose
+node scripts/process-courses.js /path/to/courses
+node scripts/process-courses.js sample --dry-run --verbose
 ```
 
 **Technical Details:**
@@ -240,4 +205,4 @@ npm run process-courses -- ../sample --dry-run --verbose
 **Requirements:**
 
 - ffmpeg and ffprobe in PATH
-- Node.js v14+
+- Node.js v14+ (built-in modules only, no `npm install` needed)

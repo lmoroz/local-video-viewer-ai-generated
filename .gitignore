@@ -8,7 +8,6 @@ pnpm-debug.log*
 lerna-debug.log*
 
 frontend/node_modules
-backend/node_modules
 .DS_Store
 dist
 dist-ssr
@@ -43,8 +42,6 @@ components.d.ts
 
 patch
 frontend/package-lock.json
-backend/package-lock.json
-backend/cache/metadata-store.json
 
 # Wails v3
 /bin
@@ -56,3 +53,6 @@ backend/cache/metadata-store.json
 /build/linux
 /build/android
 /build/docker
+
+# downloaded by `wails3 package` on every run
+/build/windows/nsis/MicrosoftEdgeWebview2Setup.exe

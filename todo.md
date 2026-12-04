@@ -8,7 +8,7 @@
 - [x] #5 Go: title search with RU/EN stemming
 - [x] #6 Go: HTTP API and range-capped media serving
 - [x] #7 Frontend: switch from Electron bridge to Wails runtime
-- [ ] #8 Packaging and cleanup
+- [x] #8 Packaging and cleanup
 
 ## Frontend Tasks
 
