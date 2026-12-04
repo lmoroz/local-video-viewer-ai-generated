@@ -1,4 +1,4 @@
-import { WindowService } from '@bindings/github.com/lmoroz/local-video-viewer-ai-generated/internal/desktop'
+import { WindowService } from '@bindings/github.com/lmoroz/local-video-viewer/internal/desktop'
 
 // Middle click on an in-app link opens its route in a new window.
 export default e => {

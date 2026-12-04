@@ -178,7 +178,7 @@ A detailed description of the current state of the project and architecture
 
 ## Launch and Build
 
-The app is a Windows desktop application on Wails v3 with a Go backend (since 2.0.0; up to 1.2.0 it was Electron + Express, see [#1](https://github.com/lmoroz/local-video-viewer-ai-generated/issues/1)).
+The app is a Windows desktop application on Wails v3 with a Go backend (since 2.0.0; up to 1.2.0 it was Electron + Express, see [#1](https://github.com/lmoroz/local-video-viewer/issues/1)).
 Architecture and platform quirks are described in [current-stage.md](current-stage.md).
 
 ### Prerequisites

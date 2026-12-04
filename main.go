@@ -12,9 +12,9 @@ import (
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
-	"github.com/lmoroz/local-video-viewer-ai-generated/internal/api"
-	"github.com/lmoroz/local-video-viewer-ai-generated/internal/desktop"
-	"github.com/lmoroz/local-video-viewer-ai-generated/internal/library"
+	"github.com/lmoroz/local-video-viewer/internal/api"
+	"github.com/lmoroz/local-video-viewer/internal/desktop"
+	"github.com/lmoroz/local-video-viewer/internal/library"
 )
 
 // The frontend is built by `wails3 build` / `wails3 dev` (see Taskfile.yml) before compilation.

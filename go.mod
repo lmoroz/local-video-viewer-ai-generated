@@ -1,4 +1,4 @@
-module github.com/lmoroz/local-video-viewer-ai-generated
+module github.com/lmoroz/local-video-viewer
 
 go 1.26.0
 

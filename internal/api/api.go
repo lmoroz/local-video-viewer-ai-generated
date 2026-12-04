@@ -12,8 +12,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/lmoroz/local-video-viewer-ai-generated/internal/library"
-	"github.com/lmoroz/local-video-viewer-ai-generated/internal/search"
+	"github.com/lmoroz/local-video-viewer/internal/library"
+	"github.com/lmoroz/local-video-viewer/internal/search"
 )
 
 // DefaultChunkSize caps the body of one file response. The Wails asset server

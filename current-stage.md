@@ -8,7 +8,7 @@ It is a Windows desktop app on [Wails v3](https://v3.wails.io/): a Go backend re
 ## History
 
 Up to 1.2.0 the app was Electron + an Express/TypeScript backend.
-In 2.0.0 it was rewritten on Wails v3 + Go, tracked in the epic [#1](https://github.com/lmoroz/local-video-viewer-ai-generated/issues/1) and delivered in sub-issues #2–#8; the issues and their comments hold the measurements behind the decisions below.
+In 2.0.0 it was rewritten on Wails v3 + Go, tracked in the epic [#1](https://github.com/lmoroz/local-video-viewer/issues/1) and delivered in sub-issues #2–#8; the issues and their comments hold the measurements behind the decisions below.
 
 ## Technology stack
 
