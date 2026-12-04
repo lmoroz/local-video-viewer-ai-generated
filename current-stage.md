@@ -6,6 +6,14 @@ A YouTube clone for viewing local video files. The application consists of a
 backend server (Express/Electron) for reading the file system and a frontend
 client (Vue 3) for displaying the interface.
 
+## Migration status
+
+The desktop shell is being migrated from Electron + Express to Wails v3 + Go, tracked in [#1](https://github.com/lmoroz/local-video-viewer-ai-generated/issues/1) and delivered in sub-issues #2–#8.
+The app is allowed to be non-functional between steps; the Electron build stays the working one until #7.
+
+- Done: Wails v3 scaffold at the repository root (`main.go`, `go.mod`, `Taskfile.yml`, `build/`): one window serving the embedded `frontend/dist` (#2).
+- Next: Go metadata cache (#3), library indexer (#4), search (#5), HTTP API with range-capped media serving (#6), frontend on the Wails runtime (#7), packaging and removal of `backend/` (#8).
+
 ## Technology stack
 
 ### Backend
