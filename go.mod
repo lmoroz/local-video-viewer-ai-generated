@@ -2,7 +2,10 @@ module github.com/lmoroz/local-video-viewer-ai-generated
 
 go 1.26.0
 
-require github.com/wailsapp/wails/v3 v3.1.0
+require (
+	github.com/hashicorp/golang-lru/v2 v2.0.7
+	github.com/wailsapp/wails/v3 v3.1.0
+)
 
 require (
 	github.com/coder/websocket v1.8.14 // indirect

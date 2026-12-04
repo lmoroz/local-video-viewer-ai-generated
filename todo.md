@@ -3,7 +3,7 @@
 ## Electron → Wails v3 migration ([#1](https://github.com/lmoroz/local-video-viewer-ai-generated/issues/1))
 
 - [x] #2 Wails v3 scaffold: Go module and app shell
-- [ ] #3 Go: metadata cache for `*.info.json`
+- [x] #3 Go: metadata cache for `*.info.json`
 - [ ] #4 Go: library indexer
 - [ ] #5 Go: title search with RU/EN stemming
 - [ ] #6 Go: HTTP API and range-capped media serving
