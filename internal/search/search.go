@@ -13,7 +13,7 @@ import (
 	"golang.org/x/text/transform"
 	"golang.org/x/text/unicode/norm"
 
-	"github.com/lmoroz/local-video-viewer-ai-generated/internal/library"
+	"github.com/lmoroz/local-video-viewer/internal/library"
 )
 
 // Scores per matched query token.

@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/lmoroz/local-video-viewer-ai-generated/internal/library"
+	"github.com/lmoroz/local-video-viewer/internal/library"
 )
 
 const testChunk = 1024

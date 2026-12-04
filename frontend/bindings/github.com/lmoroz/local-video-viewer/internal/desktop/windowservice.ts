@@ -16,5 +16,5 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
  * "/playlist/abc?dir=...") in a new window.
  */
 export function OpenWindow(route: string): $CancellablePromise<void> {
-    return $Call.ByID(352790669, route);
+    return $Call.ByID(3484644132, route);
 }
