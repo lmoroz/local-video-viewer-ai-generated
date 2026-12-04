@@ -1,11 +1,12 @@
 {
-  "name": "my-vue-app",
+  "name": "video-viewer-frontend",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:dev": "vite build --minify false --mode development",
     "preview": "vite preview"
   },
   "dependencies": {
