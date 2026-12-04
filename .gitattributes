@@ -1,0 +1,4 @@
+# gofmt expects LF; keep core.autocrlf from turning Go sources into CRLF on checkout
+*.go text eol=lf
+go.mod text eol=lf
+go.sum text eol=lf
