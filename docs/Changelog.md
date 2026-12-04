@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased] — 2026-12-04 23:35
+
+### Added
+
+- Go title search in `internal/search` ([#5](https://github.com/lmoroz/local-video-viewer-ai-generated/issues/5)): `"exact phrase"`, `+required` terms and plain words, scored by phrase / exact word / stem / substring, ranked by score, upload date, then en-US title collation. Results match the Node backend on the sample libraries. Not wired into the app yet.
+- Russian stemmer ported line by line from `natural`'s `PorterStemmerRu` (identical output on 27k Russian words); English uses the classic Porter stemmer (`reiver/go-porterstemmer`), as `natural` did.
+
+### Fixed
+
+- A Russian word whose stem took the derivational branch without a derivational suffix no longer crashes the search (`natural` threw a `TypeError` there).
+
 ## [Unreleased] — 2026-12-04 23:27
 
 ### Added
