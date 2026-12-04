@@ -7,7 +7,7 @@
 - [x] #4 Go: library indexer
 - [x] #5 Go: title search with RU/EN stemming
 - [x] #6 Go: HTTP API and range-capped media serving
-- [ ] #7 Frontend: switch from Electron bridge to Wails runtime
+- [x] #7 Frontend: switch from Electron bridge to Wails runtime
 - [ ] #8 Packaging and cleanup
 
 ## Frontend Tasks

@@ -1,5 +1,23 @@
 # Changelog
 
+## [Unreleased] — 2026-12-05 00:16
+
+### Changed
+
+- The frontend runs on the Wails runtime ([#7](https://github.com/lmoroz/local-video-viewer-ai-generated/issues/7)): window controls via `@wailsio/runtime`, title bar dragging via `--wails-draggable`, relative `/api` URLs instead of the Electron port handshake, `is-electron` body class renamed to `is-desktop`.
+- Windows are frameless with an acrylic backdrop (`internal/desktop.WindowOptions`), as in the Electron build.
+- Production CSP drops `lmorozlvp:` and `localhost:*`; images and media allow only `self` and the loopback media server (`http://127.0.0.1:*`) instead of any `http:`.
+- Vite's dev server binds `127.0.0.1:9245`, which `wails3 dev` proxies to (the default `localhost` resolved to IPv6 only).
+
+### Added
+
+- `WindowService.OpenWindow(route)`: middle click on an in-app link opens its route in a new window; only in-app paths are accepted.
+- External links (uploader, links in descriptions) open in the system browser via `Browser.OpenURL`; Wails does not handle `target="_blank"` itself.
+
+### Removed
+
+- Electron bridge usage in the frontend (`window.electronAPI`, `window.__BACKEND_URL__`). The Electron build and the Express dev setup no longer work; they are removed in #8.
+
 ## [Unreleased] — 2026-12-04 23:59
 
 ### Added
