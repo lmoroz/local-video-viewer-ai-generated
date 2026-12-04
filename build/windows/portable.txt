@@ -1,0 +1,8 @@
+Local Video Viewer — portable mode
+
+This file switches the program to portable mode: settings, playback progress
+and the metadata cache are kept in the "data" folder next to
+LocalVideoViewer.exe instead of %APPDATA%.
+
+Keep the program in a folder you can write to (not Program Files).
+Delete this file to switch back to the user profile.
